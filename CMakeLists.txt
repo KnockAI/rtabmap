@@ -12,6 +12,7 @@ IF(NOT MULTI_ARCH AND NOT DEFINED CMAKE_INSTALL_LIBDIR)
 ENDIF(NOT MULTI_ARCH AND NOT DEFINED CMAKE_INSTALL_LIBDIR)
 
 INCLUDE(GNUInstallDirs)
+SET(FETCHCONTENT_FULLY_DISCONNECTED ON)
 INCLUDE(FetchContent)
 
 ####### local cmake modules #######
@@ -195,10 +196,11 @@ endif()
 # by default so they cannot rot, but are labelled "performance" so that a run
 # opts in with `ctest -L performance` and CI opts out with `ctest -LE
 # performance`. They can also be run directly, e.g. bin/test_flann_index_perf.
-OPTION(BUILD_PERF_TESTS "Build the performance tests (see ctest -L performance)" ON)
+OPTION(BUILD_PERF_TESTS "Build the performance tests (see ctest -L performance)" OFF)
 
 OPTION(USE_SYSTEM_GTEST "Use the system GTest if found (>=1.10), otherwise download it" ON)
 
+OPTION(BUILD_TESTING "Build the testing tree." OFF)
 include(CTest)
 if(BUILD_TESTING)
    # The tests need GTEST_SKIP and INSTANTIATE_TEST_SUITE_P, added in 1.10.
@@ -289,7 +291,7 @@ option(WITH_EINSTAR       "Include SHINING 3D Einstar support (libeinstar)" ON)
 option(WITH_OPENNI        "Include OpenNI support"               ON)
 option(WITH_OPENNI2       "Include OpenNI2 support"              ON)
 option(WITH_DC1394        "Include dc1394 support"               ON)
-option(WITH_G2O           "Include g2o support"                  ON)
+option(WITH_G2O           "Include g2o support"                  OFF)
 option(WITH_GTSAM         "Include GTSAM support"                ON)
 option(WITH_TORO          "Include TORO support"                 ON)
 option(WITH_CERES         "Include Ceres support"                OFF)
@@ -329,7 +331,7 @@ option(WITH_CUVSLAM       "Include cuVSLAM support"              OFF)
 option(WITH_MADGWICK      "Include Madgwick IMU filtering support" ON)
 option(WITH_FASTCV        "Include FastCV support"               ON)
 option(WITH_OPENMP        "Include OpenMP support"               ON)
-option(WITH_OPENGV        "Include OpenGV support"               ON)
+option(WITH_OPENGV        "Include OpenGV support"               OFF)
 option(BUILD_OPENGV       "Build OpenGV internally instead of using the system one" OFF)
 option(WITH_NANOFLANN     "Include nanoflann support"            ON)
 option(BUILD_NANOFLANN    "Use nanoflann included in rtabmap instead of the system one" ON)
@@ -1183,6 +1185,10 @@ ELSEIF(OpenCV_VERSION VERSION_GREATER "3.4.2")
   IF(${matchres} EQUAL -1)
     SET(NONFREE "//")
   ENDIF(${matchres} EQUAL -1)
+ENDIF()
+
+IF(NOT "${NONFREE}" STREQUAL "//")
+   MESSAGE(FATAL_ERROR "Use an OpenCV build without nonfree modules for this fork.")
 ENDIF()
 
 IF(NOT G2O_FOUND)
